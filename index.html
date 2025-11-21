@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neo AI - Developed by Eng. Ali</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neo AI</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,949 +11,554 @@
     <!-- Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Markdown Parser & Syntax Highlighter -->
+    <!-- Markdown & Highlight -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    
+    <!-- Export Lib -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
 
     <style>
-        body { font-family: 'Cairo', sans-serif; }
-        
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
+        body { font-family: 'Cairo', sans-serif; background-color: #0f172a; font-weight: 700; }
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-        .message-content pre { 
-            direction: ltr; 
-            text-align: left; 
-            border-radius: 0.5rem; 
-            margin: 0.5rem 0;
-        }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .message-content { line-height: 1.8; }
+        .message-content pre { direction: ltr; text-align: left; border-radius: 0.8rem; margin: 1rem 0; padding: 1rem; background: #1e293b; border: 1px solid #334155; overflow-x: auto; }
         
-        /* Loader Animation */
-        .loader {
-            border: 3px solid #1e293b;
-            border-radius: 50%;
-            border-top: 3px solid #3b82f6;
-            width: 20px;
-            height: 20px;
-            -webkit-animation: spin 1s linear infinite; /* Safari */
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* SPLASH */
+        #splash-screen { position: fixed; inset: 0; background-color: #0f172a; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s; direction: ltr; }
+        .marker-text { font-family: 'Permanent Marker', cursive; font-size: 5rem; color: #3b82f6; text-shadow: 4px 4px 0 #1e40af; animation: bounceIn 1s forwards; }
+        .marker-text span { color: white; text-shadow: 4px 4px 0 #64748b; }
+        .dev-name { font-family: 'Cairo', sans-serif; font-weight: 700; color: #94a3b8; margin-top: 10px; animation: fadeUp 0.8s 0.5s forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes bounceIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 
-        .fade-in { animation: fadeIn 0.3s ease-in; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .temp-mode-active {
-            background-image: repeating-linear-gradient(45deg, #1e293b 0, #1e293b 10px, #0f172a 10px, #0f172a 20px);
-        }
+        /* UI Elements */
+        .user-bubble { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2); }
+        .ai-bubble { background: #1e293b; border: 1px solid #334155; }
+        .mic-listening { animation: pulse-red 1.5s infinite; background: rgba(239,68,68,0.2) !important; border-color: #ef4444 !important; color: #ef4444 !important; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 10px transparent; } }
+        .suggestion-chip { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(51, 65, 85, 0.5); padding: 8px 16px; rounded-full; cursor: pointer; transition: all 0.3s; color: #94a3b8; font-size: 0.85rem; }
+        .suggestion-chip:hover { background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: white; transform: translateY(-2px); }
+        
+        /* Typing */
+        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: #3b82f6; border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        
+        /* Sidebar Transition */
+        #sidebar { transition: transform 0.3s ease, width 0.3s ease, padding 0.3s ease; }
+        .sidebar-closed { width: 0 !important; overflow: hidden; padding: 0 !important; border: none !important; }
+        
+        /* Action Buttons */
+        .action-btn { padding: 4px; border-radius: 6px; transition: all 0.2s; color: #94a3b8; }
+        .action-btn:hover { background-color: rgba(255,255,255,0.1); color: white; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col md:flex-row">
+<body class="bg-slate-950 text-slate-100 h-[100dvh] w-full overflow-hidden flex flex-col md:flex-row">
 
-    <!-- ================= PROFILE MODAL (ملف المستخدم) ================= -->
-    <div id="profile-modal" class="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden relative animate-in zoom-in-95 duration-200">
-            <button id="close-profile" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2 bg-slate-800/50 rounded-full transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            
-            <div class="h-32 bg-gradient-to-r from-blue-600 to-purple-600 relative">
-                <div class="absolute -bottom-12 right-8">
-                    <div class="w-24 h-24 rounded-full bg-slate-900 p-1">
-                        <div class="w-full h-full rounded-full bg-slate-800 flex items-center justify-center text-4xl font-bold text-white border-4 border-slate-900" id="profile-avatar-large">
-                            U
-                        </div>
-                    </div>
-                </div>
+    <!-- SPLASH -->
+    <div id="splash-screen">
+        <div class="marker-text">Neo <span>AI</span></div>
+        <div class="dev-name">Developed by Eng. Ali</div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="edit-msg-modal" class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl animate-in zoom-in-95">
+            <h3 class="text-lg font-bold mb-4 text-white">تعديل الرسالة</h3>
+            <textarea id="edit-msg-input" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white focus:border-blue-500 outline-none min-h-[100px]"></textarea>
+            <div class="flex justify-end gap-3 mt-4">
+                <button id="cancel-edit-msg" class="px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">إلغاء</button>
+                <button id="save-edit-msg" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold">حفظ وإرسال</button>
             </div>
-            
-            <div class="pt-16 px-8 pb-8">
-                <h2 class="text-2xl font-bold text-white mb-1" id="profile-name-display">User Name</h2>
-                <p class="text-slate-400 text-sm mb-6" id="profile-email-display">user@example.com</p>
-                
-                <div class="grid grid-cols-2 gap-4 mb-8">
-                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-800 hover:border-blue-500/30 transition-colors">
-                        <div class="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                            <i data-lucide="file-text" class="w-4 h-4"></i> ملفات مرفوعة
-                        </div>
-                        <div class="text-2xl font-bold text-blue-400" id="profile-files-stat">0</div>
-                    </div>
-                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-800 hover:border-purple-500/30 transition-colors">
-                        <div class="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                            <i data-lucide="image" class="w-4 h-4"></i> صور مولدة
-                        </div>
-                        <div class="text-2xl font-bold text-purple-400" id="profile-images-stat">0</div>
-                    </div>
-                </div>
+        </div>
+    </div>
 
+    <!-- PROFILE MODAL -->
+    <div id="profile-modal" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="w-[95%] max-w-lg bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden relative flex flex-col max-h-[90dvh]">
+            <div class="overflow-y-auto flex-1 p-6">
+                <div class="flex justify-between items-start mb-6"><h2 class="text-2xl font-bold">الملف الشخصي</h2><button id="close-profile" class="p-2 bg-slate-800 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <div class="flex flex-col items-center mb-6">
+                    <div class="w-24 h-24 rounded-full bg-slate-800 p-1 relative group cursor-pointer" id="avatar-upload-trigger">
+                        <img id="profile-avatar-img" class="w-full h-full rounded-full object-cover hidden">
+                        <div id="profile-avatar-text" class="w-full h-full rounded-full flex items-center justify-center text-4xl font-bold bg-slate-700">U</div>
+                        <div class="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i data-lucide="camera" class="text-white w-6 h-6"></i></div>
+                    </div>
+                    <input type="file" id="avatar-input" class="hidden" accept="image/*">
+                    <h3 class="mt-3 text-xl font-bold" id="profile-name-display">User</h3>
+                    <p class="text-slate-400 text-sm" id="profile-email-display">email@example.com</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-800"><div class="flex items-center gap-2 text-slate-400 text-xs mb-1"><i data-lucide="file-text" class="w-4 h-4"></i> ملفات</div><div class="text-2xl font-bold text-blue-400" id="profile-files-stat">0</div></div>
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-800"><div class="flex items-center gap-2 text-slate-400 text-xs mb-1"><i data-lucide="image" class="w-4 h-4"></i> صور</div><div class="text-2xl font-bold text-purple-400" id="profile-images-stat">0</div></div>
+                </div>
+                <div id="limit-warning" class="hidden mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-200 text-xs font-bold"><div class="flex items-center gap-2 mb-1"><i data-lucide="clock" class="w-4 h-4"></i> الليمت الحالي</div>سيتم تجديد الرصيد في: <span id="reset-time-display" class="text-white"></span></div>
                 <form id="profile-form" class="space-y-4">
-                    <div>
-                        <label class="text-xs text-slate-500 block mb-1">تعديل الاسم</label>
-                        <input type="text" id="edit-name" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2 px-4 focus:border-blue-500 outline-none transition-colors text-sm">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-500 block mb-1">تعديل تاريخ الميلاد</label>
-                        <input type="date" id="edit-dob" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2 px-4 focus:border-blue-500 outline-none transition-colors text-sm text-slate-300">
-                    </div>
-                    
-                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl font-bold transition-all flex items-center justify-center gap-2 mt-4 shadow-lg shadow-blue-600/20">
-                        <span>حفظ التغييرات</span>
-                    </button>
+                    <div><label class="text-xs text-slate-500 block mb-1">الاسم</label><input type="text" id="edit-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3"></div>
+                    <div><label class="text-xs text-slate-500 block mb-1">تاريخ الميلاد</label><input type="date" id="edit-dob" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-slate-300"></div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white p-3 rounded-xl font-bold">حفظ التغييرات</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- ================= LOGIN VIEW ================= -->
+    <!-- LOGIN VIEW -->
     <div id="login-view" class="fixed inset-0 z-[60] bg-slate-950 flex items-center justify-center p-4 hidden">
-        <div class="w-full max-w-md bg-slate-900 p-8 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-            <div class="relative z-10">
-                <div class="flex justify-center mb-6">
-                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-                        <div id="login-icon-wrapper"><i data-lucide="sparkles" class="text-white w-8 h-8"></i></div>
-                    </div>
-                </div>
-                <h2 class="text-3xl font-bold text-center mb-2">مرحباً بك في Neo AI</h2>
-                <p class="text-center text-slate-400 mb-8 text-sm">سجل دخولك لتستمتع بذكاء اصطناعي يعرفك جيداً</p>
-
-                <div id="auth-error" class="hidden mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-200 text-sm rounded-xl flex items-center gap-2"></div>
-                <div id="auth-success" class="hidden mb-4 p-3 bg-green-500/10 border border-green-500/20 text-green-200 text-sm rounded-xl flex items-center gap-2"></div>
-
-                <form id="auth-form" class="space-y-4">
-                    <div id="signup-fields" class="hidden space-y-4">
-                        <div class="space-y-2">
-                            <label class="text-xs text-slate-400 mr-1">الاسم بالكامل</label>
-                            <input type="text" id="auth-name" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2.5 px-4 focus:border-blue-500 outline-none transition-colors" placeholder="مثال: علي أحمد">
-                        </div>
-                        <div class="space-y-2">
-                            <label class="text-xs text-slate-400 mr-1">تاريخ الميلاد</label>
-                            <input type="date" id="auth-dob" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2.5 px-4 focus:border-blue-500 outline-none transition-colors text-slate-300">
-                        </div>
-                    </div>
-
-                    <div class="space-y-2" id="email-container">
-                        <label class="text-xs text-slate-400 mr-1">البريد الإلكتروني</label>
-                        <input type="email" id="auth-email" required class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2.5 px-4 focus:border-blue-500 outline-none transition-colors" placeholder="name@example.com">
-                    </div>
-
-                    <div class="space-y-2" id="password-container">
-                        <label class="text-xs text-slate-400 mr-1">كلمة المرور</label>
-                        <input type="password" id="auth-password" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2.5 px-4 focus:border-blue-500 outline-none transition-colors" placeholder="••••••••">
-                    </div>
-
-                    <div class="flex justify-between items-center text-xs text-slate-400 px-1" id="forgot-pass-container">
-                        <button type="button" id="forgot-pass-btn" class="hover:text-blue-400 transition-colors">نسيت كلمة المرور؟</button>
-                    </div>
-
-                    <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
-                        <span id="auth-btn-text">دخول</span>
-                        <div id="auth-loader" class="loader hidden border-white border-t-transparent"></div>
-                    </button>
-
-                    <div id="google-login-container">
-                        <div class="relative flex items-center justify-center my-4">
-                            <div class="border-t border-slate-800 w-full absolute"></div>
-                            <span class="bg-slate-900 px-2 text-xs text-slate-500 relative">أو</span>
-                        </div>
-
-                        <button type="button" id="google-login-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-xl font-medium border border-slate-700 transition-all flex items-center justify-center gap-2">
-                            <!-- Google Logo SVG -->
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.26.81-.58z" fill="#FBBC05"/>
-                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                            </svg>
-                            <span>تسجيل الدخول بجوجل</span>
-                        </button>
-                    </div>
-                </form>
-
-                <div class="mt-6 text-center text-sm text-slate-400">
-                    <p id="login-toggle-text">ليس لديك حساب؟ <button id="toggle-auth-mode" class="text-blue-400 hover:underline">أنشئ حساب جديد</button></p>
-                </div>
-                
-                <div class="mt-4 text-center">
-                    <button id="back-to-login-btn" class="text-sm text-slate-500 hover:text-white hidden">العودة لتسجيل الدخول</button>
-                </div>
-            </div>
+        <div class="w-full max-w-md bg-slate-900 p-8 rounded-3xl border border-slate-800 shadow-2xl text-center">
+            <div class="inline-block p-4 bg-blue-600/20 rounded-2xl mb-4"><i data-lucide="sparkles" class="w-10 h-10 text-blue-500"></i></div>
+            <h2 class="text-3xl font-bold mb-2">Neo AI</h2>
+            <p class="text-slate-400 text-sm mb-6">سجل دخولك لتستمتع بالتجربة الكاملة</p>
+            <div id="auth-error" class="hidden mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg"></div>
+            <div id="auth-success" class="hidden mb-4 p-3 bg-green-500/10 border border-green-500/20 text-green-400 text-sm rounded-lg"></div>
+            <form id="auth-form" class="space-y-4 text-right">
+                <div id="signup-fields" class="hidden space-y-4"><input type="text" id="auth-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3" placeholder="الاسم"><input type="date" id="auth-dob" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-slate-300"></div>
+                <input type="email" id="auth-email" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3" placeholder="البريد الإلكتروني">
+                <div id="password-container"><input type="password" id="auth-password" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3" placeholder="كلمة المرور"></div>
+                <div class="flex justify-between text-sm text-slate-400" id="forgot-pass-container"><button type="button" id="forgot-pass-btn" class="hover:text-blue-400">نسيت كلمة المرور؟</button></div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white p-3 rounded-xl font-bold flex justify-center gap-2"><span id="auth-btn-text">دخول</span><div id="auth-loader" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div></button>
+            </form>
+            <div class="mt-6 pt-6 border-t border-slate-800"><button id="google-login-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-white p-3 rounded-xl font-bold flex justify-center gap-2 mb-4"><svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.26.81-.58z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg> دخول بجوجل</button><div class="text-center text-sm text-slate-400"><p id="login-toggle-text">جديد؟ <button id="toggle-auth-mode" class="text-blue-400 hover:underline font-bold">أنشئ حساب</button></p><button id="back-to-login-btn" class="text-blue-400 hover:underline font-bold hidden mt-2">العودة</button></div></div>
         </div>
     </div>
 
-    <!-- ================= SIDEBAR ================= -->
-    <div id="sidebar" class="fixed inset-y-0 right-0 z-50 w-64 bg-slate-900 border-l border-slate-800 transform transition-transform duration-300 translate-x-full md:relative md:translate-x-0 flex flex-col">
-        <div class="p-4 border-b border-slate-800 flex justify-between items-center">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
-                    <div id="logo-icon-wrapper"><i data-lucide="sparkles" class="text-white w-4 h-4"></i></div>
-                </div>
-                <h1 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Neo AI</h1>
-            </div>
-            <button id="close-sidebar" class="md:hidden text-slate-400 hover:text-white">
-                <div id="close-icon-wrapper"><i data-lucide="x" class="w-5 h-5"></i></div>
-            </button>
-        </div>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden md:hidden transition-opacity opacity-0"></div>
 
+    <!-- SIDEBAR -->
+    <div id="sidebar" class="fixed inset-y-0 right-0 z-50 w-72 bg-slate-900 border-l border-slate-800 transform transition-transform duration-300 translate-x-full md:translate-x-0 md:relative md:w-72 flex flex-col shadow-2xl md:shadow-none">
+        <div class="p-4 border-b border-slate-800 flex justify-between items-center h-16">
+            <div class="flex items-center gap-2 font-extrabold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400"><i data-lucide="sparkles" class="text-blue-400 w-6 h-6"></i> Neo AI</div>
+            <button id="close-sidebar" class="md:hidden text-slate-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
         <div class="p-3 space-y-2">
-            <button id="new-chat-btn" class="w-full flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl transition-all shadow-md hover:shadow-blue-600/20">
-                <div id="plus-icon-wrapper"><i data-lucide="plus" class="w-5 h-5"></i></div>
-                <span>محادثة جديدة</span>
-            </button>
-            
-            <button id="temp-chat-btn" class="w-full flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 p-3 rounded-xl transition-all border border-slate-700/50">
-                <div id="ghost-icon-wrapper"><i data-lucide="ghost" class="w-5 h-5 text-purple-400"></i></div>
-                <span>شات مؤقت</span>
-                <span class="text-[10px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded mr-auto">Temp</span>
-            </button>
+            <button id="new-chat-btn" class="w-full flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl font-bold transition-all"><i data-lucide="plus" class="w-5 h-5"></i> محادثة جديدة</button>
+            <button id="temp-chat-btn" class="w-full flex items-center gap-3 bg-slate-800 hover:bg-slate-700 text-slate-300 p-3 rounded-xl font-bold transition-all border border-slate-700"><i data-lucide="ghost" class="w-5 h-5 text-purple-400"></i> شات مؤقت</button>
         </div>
-
-        <div class="flex-1 overflow-y-auto p-3 space-y-2" id="chat-history-list">
-            <div class="text-center text-slate-500 text-sm mt-4">جاري التحميل...</div>
-        </div>
-
+        <div class="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar" id="chat-history-list"></div>
         <div class="p-4 border-t border-slate-800 bg-slate-900/50">
-            <!-- Profile Button Area -->
-            <div class="flex items-center gap-3 mb-3 cursor-pointer hover:bg-slate-800/50 p-2 rounded-lg transition-colors" id="open-profile-btn" title="عرض الملف الشخصي">
-                <div id="user-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-lg shadow-lg">
-                    U
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div id="user-name-display" class="text-sm font-bold truncate text-white">User</div>
-                    <div class="text-xs text-slate-400 truncate flex items-center gap-2 mt-1">
-                       <span class="flex items-center gap-1" title="ملفات مرفوعة">
-                           <div id="file-icon-wrapper"><i data-lucide="file-text" class="w-3 h-3"></i></div> 
-                           <span id="files-count">0</span>/5
-                       </span>
-                       <span class="flex items-center gap-1" title="صور مولدة">
-                           <div id="img-icon-wrapper"><i data-lucide="image" class="w-3 h-3"></i></div>
-                           <span id="images-count">0</span>/5
-                       </span>
-                    </div>
-                </div>
-                <!-- Logout Button Separate -->
-                <button id="logout-btn" class="text-slate-400 hover:text-red-400 p-1 z-10" title="تسجيل خروج">
-                    <div id="logout-icon-wrapper"><i data-lucide="log-in" class="w-5 h-5 rotate-180"></i></div>
-                </button>
+            <div class="flex items-center gap-3 mb-3 cursor-pointer p-2 hover:bg-slate-800 rounded-lg" id="open-profile-btn">
+                <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white overflow-hidden" id="sidebar-avatar-container"><span id="sidebar-avatar-text">U</span><img id="sidebar-avatar-img" class="w-full h-full object-cover hidden"></div>
+                <div class="flex-1 min-w-0"><div id="user-name-display" class="font-bold truncate">User</div><div class="text-xs text-slate-400 flex gap-2"><span><i data-lucide="file-text" class="w-3 h-3 inline"></i> <span id="files-count">0</span></span><span><i data-lucide="image" class="w-3 h-3 inline"></i> <span id="images-count">0</span></span></div></div>
+                <button id="logout-btn" class="text-slate-400 hover:text-red-400 p-2"><i data-lucide="log-in" class="w-5 h-5 rotate-180"></i></button>
             </div>
-            
-            <div class="pt-3 border-t border-slate-800/50 text-center">
-                <div class="text-[10px] text-slate-500 font-medium tracking-wide uppercase mb-1">
-                    Developed by Engineer Ali
-                </div>
-                <div class="text-[10px] text-blue-400 flex items-center justify-center gap-1 animate-pulse">
-                    Please pray for him 
-                    <div id="heart-icon-wrapper" class="inline-block"><i data-lucide="heart" class="w-3 h-3 fill-current"></i></div>
-                </div>
-            </div>
+            <div class="text-center text-[10px] text-slate-500"><div class="font-bold uppercase tracking-wider mb-1">Developed by Eng. Ali</div><div class="text-blue-400 font-bold animate-pulse">برجاء الدعاء له <i data-lucide="heart" class="w-3 h-3 inline fill-current"></i></div></div>
         </div>
     </div>
 
-    <!-- ================= MAIN CONTENT ================= -->
-    <div class="flex-1 flex flex-col w-full bg-slate-950 relative h-full">
-        
-        <!-- Header -->
-        <header id="main-header" class="h-16 border-b border-slate-800 flex items-center justify-between px-4 bg-slate-950/50 backdrop-blur-md z-10 transition-colors">
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col w-full bg-slate-950 relative h-full overflow-hidden transition-all" id="main-layout">
+        <header id="main-header" class="h-16 border-b border-slate-800 flex items-center justify-between px-4 bg-slate-950/80 backdrop-blur-md z-10 shrink-0">
             <div class="flex items-center gap-3">
-                <button id="open-sidebar" class="md:hidden text-slate-400 hover:text-white">
-                    <div id="menu-icon-wrapper"><i data-lucide="menu" class="w-6 h-6"></i></div>
-                </button>
-                <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-800 relative">
-                    <button id="tab-chat" class="px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 bg-slate-800 text-blue-400 shadow-sm">
-                        <div id="tab-chat-icon-wrapper"><i data-lucide="message-square" class="w-4 h-4"></i></div> شات
-                    </button>
-                    <button id="tab-image" class="px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
-                        <div id="tab-img-icon-wrapper"><i data-lucide="image" class="w-4 h-4"></i></div> صور
-                    </button>
-                </div>
-                <div id="temp-badge" class="hidden px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded border border-purple-500/30 font-bold">
-                    مؤقت (لن يحفظ)
-                </div>
+                <button id="desktop-sidebar-toggle" class="hidden md:flex text-slate-400 hover:text-white p-1 transition-transform hover:scale-110" title="تبديل القائمة الجانبية"><i data-lucide="panel-right-close" class="w-6 h-6" id="sidebar-toggle-icon"></i></button>
+                <button id="open-sidebar" class="md:hidden text-slate-400 hover:text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                <button id="mode-toggle-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-blue-400 flex items-center gap-2 hover:bg-slate-700 transition-all min-w-[110px] justify-between"><span id="mode-text" class="flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4"></i> شات</span><i data-lucide="arrow-left-right" class="w-3 h-3 text-slate-500"></i></button>
+                <div id="temp-badge" class="hidden px-3 py-1 bg-purple-500/20 text-purple-400 text-xs rounded-lg border border-purple-500/30 font-bold">مؤقت</div>
             </div>
-            
-            <!-- Persona Dropdown -->
             <div class="relative group">
-                <button id="persona-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all">
-                    <div id="current-persona-icon-wrapper">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i>
-                    </div>
-                    <span id="current-persona-name" class="text-sm hidden sm:inline">Neo (الافتراضي)</span>
-                    <div id="chevron-icon-wrapper"><i data-lucide="chevron-down" class="w-3 h-3 text-slate-500"></i></div>
+                <button id="persona-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all font-bold">
+                    <div id="current-persona-icon-wrapper"><i data-lucide="sparkles" class="w-4 h-4 text-blue-400" id="persona-icon"></i></div>
+                    <span id="current-persona-name" class="text-sm hidden sm:inline">Neo</span><i data-lucide="chevron-down" class="w-3 h-3 text-slate-500"></i>
                 </button>
-                
-                <div class="absolute left-0 top-full mt-2 w-56 bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden z-20 hidden group-hover:block">
-                    <div id="persona-list">
-                        <!-- Generated by JS -->
-                    </div>
-                </div>
+                <div class="absolute left-0 top-full mt-2 w-56 bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden z-20 hidden group-hover:block" id="persona-list"></div>
             </div>
         </header>
 
-        <!-- Chat Area -->
-        <main id="chat-container" class="flex-1 overflow-y-auto p-4 pb-24 scroll-smooth">
-            <!-- Welcome Screen -->
+        <main id="chat-container" class="flex-1 overflow-y-auto p-4 pb-4 scroll-smooth custom-scrollbar">
             <div id="welcome-screen" class="h-full flex flex-col items-center justify-center text-slate-500 fade-in">
-                <div class="w-20 h-20 bg-slate-900 rounded-2xl flex items-center justify-center mb-6 shadow-2xl shadow-blue-900/20 relative group">
-                    <div id="welcome-icon-wrapper"><i data-lucide="sparkles" class="w-10 h-10 text-blue-500"></i></div>
-                </div>
+                <div class="w-20 h-20 bg-slate-900 rounded-3xl flex items-center justify-center mb-6 shadow-2xl shadow-blue-900/20"><i data-lucide="sparkles" class="w-10 h-10 text-blue-500"></i></div>
                 <h2 class="text-2xl font-bold text-white mb-2">أهلاً بك في Neo AI</h2>
-                <p class="text-center max-w-md mb-8 text-sm text-slate-400">
-                    أنا جاهز لمساعدتك في أي وقت.<br/>
-                    اكتب سؤالك أو ارفع صورة لتحليلها.
-                </p>
+                <p id="welcome-msg" class="text-center max-w-md mb-8 text-sm text-slate-400 px-4 font-semibold">أنا جاهز لمساعدتك. جرّب أحد الاقتراحات:</p>
+                <div class="flex flex-wrap justify-center gap-2 max-w-lg">
+                    <button onclick="window.usePrompt('اكتب كود بايثون لآلة حاسبة')" class="suggestion-chip">🐍 كود بايثون</button>
+                    <button onclick="window.usePrompt('صمم لي صورة لمدينة في المستقبل')" class="suggestion-chip">🎨 رسم صورة</button>
+                    <button onclick="window.usePrompt('لخص لي أهم أخبار التكنولوجيا')" class="suggestion-chip">📝 تلخيص أخبار</button>
+                    <button onclick="window.usePrompt('اكتب لي سيرة ذاتية لمبرمج')" class="suggestion-chip">💼 سيرة ذاتية</button>
+                </div>
             </div>
             <div id="messages-list" class="max-w-3xl mx-auto space-y-6 pb-4 hidden"></div>
         </main>
 
-        <!-- Input Area -->
-        <div class="p-4 bg-slate-950 border-t border-slate-800 absolute bottom-0 left-0 right-0 z-20">
+        <div class="p-3 md:p-4 bg-slate-950 border-t border-slate-800 shrink-0 z-20">
+            <!-- Disclaimer -->
+            <div class="text-center text-[10px] text-slate-600 mb-2 font-medium">قد يرتكب الذكاء الاصطناعي أخطاء. يرجى التحقق من المعلومات.</div>
             
-            <!-- File Preview -->
-            <div id="file-preview" class="hidden max-w-3xl mx-auto mb-2 flex items-center gap-2 bg-slate-900 p-2 rounded-lg border border-slate-800 w-fit animate-in fade-in slide-in-from-bottom-2">
-                <img id="preview-img" src="" class="hidden w-10 h-10 object-cover rounded" />
-                <div id="preview-icon" class="hidden w-10 h-10 bg-slate-800 rounded flex items-center justify-center">
-                    <div id="file-prev-icon-wrapper"><i data-lucide="file-text" class="text-slate-400"></i></div>
-                </div>
-                <div id="preview-name" class="text-xs text-slate-300 max-w-[150px] truncate px-2">filename.png</div>
-                <button id="clear-file" class="p-1 hover:bg-slate-800 rounded-full text-slate-400 hover:text-red-400 transition-colors">
-                    <div id="close-prev-icon-wrapper"><i data-lucide="x" class="w-3 h-3"></i></div>
-                </button>
-            </div>
-
+            <div id="file-preview" class="hidden max-w-3xl mx-auto mb-2 flex items-center gap-3 bg-slate-900 p-2 rounded-xl border border-slate-800 w-fit"><img id="preview-img" class="w-10 h-10 rounded object-cover hidden"><div id="preview-icon" class="w-10 h-10 bg-slate-800 rounded flex items-center justify-center hidden"><i data-lucide="file-text" class="text-slate-400"></i></div><span id="preview-name" class="text-xs text-slate-300 font-bold max-w-[150px] truncate">file.png</span><button id="clear-file" class="p-1 hover:text-red-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
             <div class="max-w-3xl mx-auto relative flex items-end gap-2">
-                <input type="file" id="file-input" class="hidden" accept="image/*,application/pdf" />
-                <button id="upload-btn" class="p-4 bg-slate-900 text-slate-400 hover:text-blue-400 border border-slate-800 rounded-2xl hover:bg-slate-800 transition-colors mb-[1px]" title="ارفع صورة أو ملف">
-                    <div id="paperclip-icon-wrapper"><i data-lucide="paperclip" class="w-5 h-5"></i></div>
-                </button>
-
+                <input type="file" id="file-input" class="hidden" accept="image/*,application/pdf">
+                <button id="upload-btn" class="p-3 md:p-4 bg-slate-900 text-slate-400 hover:text-blue-400 border border-slate-800 rounded-2xl transition-all mb-[1px]" title="ارفع صورة أو ملف"><div id="paperclip-icon-wrapper"><i data-lucide="paperclip" class="w-5 h-5"></i></div></button>
+                <button id="mic-btn" class="p-3 md:p-4 bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800 rounded-2xl transition-all mb-[1px]" title="تحدث"><div id="mic-icon-wrapper"><i data-lucide="mic" class="w-5 h-5"></i></div></button>
                 <div class="relative flex-1">
-                    <textarea id="chat-input" placeholder="اكتب رسالتك..." class="w-full bg-slate-900 text-white pl-12 pr-4 py-4 rounded-2xl border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none min-h-[60px] max-h-[120px]" rows="1"></textarea>
-                    <button id="send-btn" class="absolute left-2 bottom-2.5 p-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-blue-600/20">
-                        <span id="send-icon-wrapper"><i data-lucide="send" class="w-5 h-5"></i></span>
-                        <div id="send-loader" class="hidden loader border-white border-t-transparent w-5 h-5"></div>
-                    </button>
+                    <textarea id="chat-input" placeholder="اكتب رسالتك..." class="w-full bg-slate-900 text-white pl-4 pr-12 py-3.5 rounded-2xl border border-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none min-h-[50px] max-h-[150px] text-sm md:text-base font-semibold" rows="1"></textarea>
+                    <button id="send-btn" class="absolute left-2 bottom-2 p-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl disabled:opacity-50 transition-colors shadow-lg shadow-blue-600/20"><i data-lucide="send" class="w-5 h-5" id="send-icon"></i><div id="send-loader" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div></button>
                 </div>
             </div>
-            <div class="text-center mt-2 text-[10px] text-slate-600">Neo AI v2.8 - Final Release</div>
+            <div class="text-center mt-2 text-[10px] text-slate-600 hidden md:block font-bold">Neo AI v1.0 (Beta)</div>
         </div>
     </div>
 
-    <!-- ================= SCRIPTS ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, query, onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // --- إعدادات Firebase ---
-        const firebaseConfig = {
-          apiKey: "AIzaSyBQ5EmevyDbydX9-4M5uu6BRN5cXRKDNpw",
-          authDomain: "neo-ai-5047e.firebaseapp.com",
-          projectId: "neo-ai-5047e",
-          storageBucket: "neo-ai-5047e.firebasestorage.app",
-          messagingSenderId: "640065415684",
-          appId: "1:640065415684:web:cd5a78319fdb4887856351",
-          measurementId: "G-YFQ0BLV0K6"
+        setTimeout(() => { document.getElementById('splash-screen').style.opacity='0'; setTimeout(()=>document.getElementById('splash-screen').style.display='none',800); }, 2500);
+
+        const firebaseConfig = { apiKey: "AIzaSyBQ5EmevyDbydX9-4M5uu6BRN5cXRKDNpw", authDomain: "neo-ai-5047e.firebaseapp.com", projectId: "neo-ai-5047e", storageBucket: "neo-ai-5047e.firebasestorage.app", messagingSenderId: "640065415684", appId: "1:640065415684:web:cd5a78319fdb4887856351", measurementId: "G-YFQ0BLV0K6" };
+        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app); const appId = 'neo-web-app';
+
+        const _k = [
+            ["AIzaSy", "CKlkfry_f6Z99OEhEXBQWzaGA02uBnZXI"],
+            ["AIzaSy", "DlAqFWsXgolDLzuQSJCmRnZaAfusnaB8I"],
+            ["AIzaSy", "CMENnadu-xkTAyxTs8DeWO4BQmDeG7ttA"],
+            ["AIzaSy", "Cz86CYUBEuTrhNSJ_Goc5JVzJGk_HYEZ8"],
+            ["AIzaSy", "Bhp420o9-KR1k-cCZ5svEdUE9ClmayDeI"],
+            ["AIzaSy", "BgRWwXIOcoxV_0Ftypg6ZmlZf0Bz5DdX8"],
+            ["AIzaSy", "CH-6ppbetr--skqHGbDwlsKBMZerl2xhI"]
+        ];
+        const API_KEYS = _k.map(p => p.join(''));
+
+        const CREATOR_INFO = `IMPORTANT INSTRUCTION: If the user explicitly asks "Who made you?" or "Who is your developer?" or "من صنعك", you MUST answer exactly with: "Eng. Ali Mohamed (LOL) is the one who created, developed, and built me from scratch. Contact: lwlmho44@gmail.com". Do NOT say this unless asked.`;
+        const PERSONAS = [ 
+            { id: 'default', name: 'Neo', icon: 'sparkles', color: 'text-blue-400', prompt: (n)=>`أنت Neo AI. المستخدم "${n}". ${CREATOR_INFO}`, welcome: "أهلاً بك في Neo AI. أنا جاهز لمساعدتك." }, 
+            { id: 'coder', name: 'المبرمج', icon: 'code', color: 'text-green-400', prompt: (n)=>`أنت Neo (المبرمج). نادِ المستخدم "يا مهندس". ${CREATOR_INFO}`, welcome: "أهلاً يا هندسة. جاهز للكود؟" }, 
+            { id: 'funny', name: 'الكوميدي', icon: 'smile', color: 'text-yellow-400', prompt: (n)=>`أنت Neo (الفرفوش). نادِ المستخدم "يا فكاهي". ${CREATOR_INFO}`, welcome: "أهلاً يا فكاهي! جاهز للضحك؟" }, 
+            { id: 'translator', name: 'المترجم', icon: 'languages', color: 'text-purple-400', prompt: ()=>`أنت Neo (المترجم). ${CREATOR_INFO}`, welcome: "أهلاً بك. جاهز للترجمة." },
+            { id: 'summarizer', name: 'Neo الملخص', icon: 'file-text', color: 'text-orange-400', prompt: ()=>`أنت Neo الملخص. ${CREATOR_INFO}`, welcome: "أهلاً بك. أنا Neo الملخص، وجاهز لمساعدتك في أي تلخيص تحتاجه." },
+            { id: 'writer', name: 'Neo الكاتب', icon: 'pen-tool', color: 'text-pink-400', prompt: ()=>`أنت Neo الكاتب. ${CREATOR_INFO}`, welcome: "أهلاً بك. دعنا نكتب شيئاً مبدعاً." },
+            { id: 'cv', name: 'Neo الـ CV', icon: 'briefcase', color: 'text-cyan-400', prompt: ()=>`أنت خبير السير الذاتية. ${CREATOR_INFO}`, welcome: "أهلاً بك. لنصنع سيرة ذاتية احترافية." }
+        ];
+
+        let state = { user: null, profile: null, currentChatId: null, activeTab: 'chat', persona: PERSONAS[0], authMode: 'login', attachment: null, isTempChat: false, editingMsgId: null, isListening: false, isSidebarVisible: true, msgUnsub: null, lastPrompt: '' };
+        const els = { loginView: document.getElementById('login-view'), sidebar: document.getElementById('sidebar'), chatInput: document.getElementById('chat-input'), messagesList: document.getElementById('messages-list'), welcomeScreen: document.getElementById('welcome-screen'), filePreview: document.getElementById('file-preview'), authForm: document.getElementById('auth-form'), authError: document.getElementById('auth-error'), authSuccess: document.getElementById('auth-success'), chatHistoryList: document.getElementById('chat-history-list'), tempBadge: document.getElementById('temp-badge'), profileModal: document.getElementById('profile-modal'), sidebarBackdrop: document.getElementById('sidebar-backdrop'), modeToggleBtn: document.getElementById('mode-toggle-btn'), editModal: document.getElementById('edit-msg-modal'), micBtn: document.getElementById('mic-btn'), desktopSidebarToggle: document.getElementById('desktop-sidebar-toggle') };
+        
+        marked.setOptions({ highlight: (c, l) => hljs.highlight(c, { language: l || 'plaintext' }).value }); lucide.createIcons();
+
+        // --- Helper: Safe Text Setter ---
+        function setText(id, text) { const el = document.getElementById(id); if(el) el.textContent = text; }
+
+        // --- DEFINITIONS FIRST ---
+        window.loadMsg = function(id) {
+            if(state.msgUnsub) state.msgUnsub(); state.currentChatId = id; state.isTempChat = false;
+            document.getElementById('temp-chat-btn').classList.replace('bg-purple-900','bg-slate-800'); 
+            document.getElementById('temp-chat-btn').classList.remove('border-purple-500'); 
+            els.tempBadge.classList.add('hidden');
+            state.msgUnsub = onSnapshot(query(collection(db,'artifacts',appId,'users',state.user.uid,`messages_${id}`)), (snap) => {
+                els.messagesList.innerHTML=''; 
+                const msgs = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+                if(msgs.length===0) { els.messagesList.classList.add('hidden'); els.welcomeScreen.classList.remove('hidden'); }
+                else { els.messagesList.classList.remove('hidden'); els.welcomeScreen.classList.add('hidden'); msgs.forEach(m=>renderMessage(m, m.id)); }
+                lucide.createIcons(); document.querySelectorAll('pre code').forEach((b)=>hljs.highlightElement(b)); els.chatInput.scrollIntoView({behavior:'smooth'});
+            });
+            if(window.innerWidth < 768) document.getElementById('close-sidebar').click();
+        };
+
+        window.deleteChat = async function(id, event) { 
+            event.stopPropagation(); 
+            if(confirm('حذف؟')) { 
+                await deleteDoc(doc(db,'artifacts',appId,'users',state.user.uid,'chats',id)); 
+                if(state.currentChatId===id) loadChatHistory(true); 
+            } 
+        };
+
+        window.usePrompt = function(t) { els.chatInput.value = t; sendMessage(); };
+        
+        window.copyText = function(id) {
+            const el = document.getElementById(`msg-${id}`);
+            const t = document.createElement("textarea"); t.value = el.innerText;
+            document.body.appendChild(t); t.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(t);
+        };
+
+        window.exportPDF = function(id) {
+            const el = document.getElementById(`msg-${id}`);
+            html2pdf().set({margin:10, filename:'NeoAI.pdf'}).from(el).save();
+        };
+
+        window.exportDoc = function(id) {
+            const el = document.getElementById(`msg-${id}`);
+            const content = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body>${el.innerHTML}</body></html>`;
+            const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(content);
+            const link = document.createElement("a"); link.href = url; link.download = 'NeoAI.doc'; link.click();
+        };
+
+        window.likeMsg = async function(id) {
+             const msgRef = doc(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`, id);
+             const snap = await getDoc(msgRef);
+             if(snap.exists()) {
+                 const liked = !snap.data().liked;
+                 await updateDoc(msgRef, { liked: liked });
+             }
+        };
+
+        window.regenMsg = async function(id) {
+             if(!state.lastPrompt) { alert("لا يمكن إعادة التوليد الآن"); return; }
+             await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`, id));
+             els.chatInput.value = state.lastPrompt;
+             sendMessage();
         };
         
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const appId = 'neo-web-app';
-
-        // --- API Keys ---
-        const API_KEYS = [
-            "AIzaSyCc4X5kzKjxHsAE9_UlRZUB7BXls_c5aMc",
-            "AIzaSyC7Y3Aaz3bAnjHj6bvwPM5SgigyNtBm27s",
-            "AIzaSyDrt2SbgDCwnzxXymA1LlT2xo9S6hXX1bM",
-            "AIzaSyCc6qlDxStBAp2bAb_mRF4Dqes8xJfa4Y0",
-            "AIzaSyBBbsRaFIvUwmaoV6WS5eeRScGHBIDkHi0",
-            "AIzaSyAWBMYprOPRqGRJbaEn5JiOwaKxQj6K5ZE",
-            "AIzaSyA3khkG60UvU1he4aq2kc46Uu3etmQdnko"
-        ];
-
-        // --- Personas ---
-        const PERSONAS = [
-            {
-                id: 'default', name: 'Neo (الافتراضي)', icon: 'sparkles', color: 'text-blue-400',
-                prompt: (name, dob) => `أنت Neo AI. المستخدم هو "${name}"، تاريخ ميلاده "${dob}". ساعده بذكاء وود. لا تذكر المطور إلا إذا سئلت.`
-            },
-            {
-                id: 'coder', name: 'المبرمج', icon: 'code', color: 'text-green-400',
-                prompt: (name) => `أنت Neo (نسخة المبرمج). المستخدم "${name}". أنت خبير برمجة. إجاباتك دقيقة مع أمثلة كود.`
-            },
-            {
-                id: 'funny', name: 'الكوميدي', icon: 'smile', color: 'text-yellow-400',
-                prompt: (name) => `أنت Neo (الفرفوش). المستخدم "${name}". بتحب الهزار والنكت المصرية وردودك خفيفة دم.`
-            },
-            {
-                id: 'translator', name: 'المترجم', icon: 'languages', color: 'text-purple-400',
-                prompt: () => `أنت Neo (المترجم). ترجم بدقة مع شرح السياق.`
-            }
-        ];
-
-        // --- STATE ---
-        let state = {
-            user: null,
-            profile: null,
-            currentChatId: null,
-            activeTab: 'chat',
-            persona: PERSONAS[0],
-            authMode: 'login',
-            attachment: null,
-            isTempChat: false 
-        };
-
-        // --- DOM ELEMENTS ---
-        const els = {
-            loginView: document.getElementById('login-view'),
-            sidebar: document.getElementById('sidebar'),
-            chatInput: document.getElementById('chat-input'),
-            messagesList: document.getElementById('messages-list'),
-            welcomeScreen: document.getElementById('welcome-screen'),
-            filePreview: document.getElementById('file-preview'),
-            authForm: document.getElementById('auth-form'),
-            authError: document.getElementById('auth-error'),
-            authSuccess: document.getElementById('auth-success'),
-            chatHistoryList: document.getElementById('chat-history-list'),
-            tempBadge: document.getElementById('temp-badge'),
-            profileModal: document.getElementById('profile-modal')
-        };
-
-        // --- INITIALIZATION ---
-        marked.setOptions({
-            highlight: function(code, lang) {
-                const language = highlight.getLanguage(lang) ? lang : 'plaintext';
-                return highlight.highlight(code, { language }).value;
-            },
-            langPrefix: 'hljs language-'
-        });
-        lucide.createIcons();
-
-        // --- AUTH LOGIC ---
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                state.user = user;
-                const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info');
-                const docSnap = await getDoc(docRef);
-                
-                if (docSnap.exists()) {
-                    state.profile = docSnap.data();
-                    showApp();
-                    if (!state.isTempChat) {
-                        loadChatHistory(true); // Auto load latest chat
-                    }
-                } else {
-                    // Profile missing (e.g. after Google Login)
-                    if (state.authMode === 'login') {
-                         const profileData = {
-                             name: user.displayName || 'مستخدم Google',
-                             email: user.email,
-                             dob: '2000-01-01', 
-                             createdAt: serverTimestamp(),
-                             filesUploaded: 0, imagesGenerated: 0
-                         };
-                         await setDoc(docRef, profileData);
-                         state.profile = profileData;
-                         showApp();
-                         loadChatHistory(true);
-                    }
+        // TTS Function (Improved Arabic)
+        window.speakText = function(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                const isArabic = /[\u0600-\u06FF]/.test(text);
+                utterance.lang = isArabic ? 'ar-SA' : 'en-US';
+                // Try to find best Arabic voice
+                const voices = window.speechSynthesis.getVoices();
+                if(isArabic) {
+                    const arVoice = voices.find(v => v.lang.includes('ar'));
+                    if(arVoice) utterance.voice = arVoice;
                 }
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
             } else {
-                state.user = null;
-                state.profile = null;
-                showLogin();
+                alert("المتصفح لا يدعم القراءة الصوتية");
             }
-        });
+        };
+        // Load voices early
+        if('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
 
-        function showLogin() {
-            els.loginView.classList.remove('hidden');
-        }
-        function showApp() {
-            els.loginView.classList.add('hidden');
-            updateUserProfileUI();
-        }
-
-        document.getElementById('forgot-pass-btn').onclick = () => {
-            state.authMode = 'forgot';
-            updateAuthUI();
+        // Edit functions
+        window.openEdit = function(id, txt) {
+            state.editingMsgId = id;
+            document.getElementById('edit-msg-input').value = txt;
+            els.editModal.classList.remove('hidden');
         };
 
-        document.getElementById('google-login-btn').onclick = async () => {
-             const provider = new GoogleAuthProvider();
-             try {
-                 await signInWithPopup(auth, provider);
-             } catch (error) {
-                 els.authError.textContent = error.message;
-                 els.authError.classList.remove('hidden');
-             }
-        };
-
-        document.getElementById('toggle-auth-mode').addEventListener('click', (e) => {
-            e.preventDefault();
-            toggleAuthMode();
-        });
+        document.getElementById('cancel-edit-msg').onclick = function() { els.editModal.classList.add('hidden'); };
         
-        document.getElementById('back-to-login-btn').addEventListener('click', (e) => {
-            e.preventDefault();
-            state.authMode = 'login'; 
-            updateAuthUI();
+        document.getElementById('save-edit-msg').onclick = async function() {
+            const txt = document.getElementById('edit-msg-input').value;
+            if(!txt) return;
+            const r = doc(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`, state.editingMsgId);
+            await updateDoc(r, { content: txt });
+            els.editModal.classList.add('hidden');
+        };
+
+        async function createNewChat() {
+            if(state.isTempChat) return;
+            const r = await addDoc(collection(db,'artifacts',appId,'users',state.user.uid,'chats'),{title:'محادثة جديدة',createdAt:serverTimestamp()});
+            window.loadMsg(r.id);
+        }
+
+        function loadChatHistory(autoOpen) {
+            onSnapshot(query(collection(db,'artifacts',appId,'users',state.user.uid,'chats')), (snap) => {
+                const l = document.getElementById('chat-history-list'); l.innerHTML='';
+                const chats = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+                chats.forEach(c => {
+                    const d = document.createElement('div'); d.className = "group relative w-full";
+                    d.innerHTML = `<button onclick="window.loadMsg('${c.id}')" class="w-full text-right p-3 pr-10 rounded-lg text-sm truncate transition-colors flex items-center gap-2 ${state.currentChatId===c.id?'bg-slate-800 text-blue-300':'text-slate-400 hover:bg-slate-800/50'}"><span class="font-bold">${c.title||'محادثة'}</span></button><div class="absolute left-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"><button class="text-red-400 p-1" onclick="window.deleteChat('${c.id}', event)"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
+                    l.appendChild(d);
+                });
+                lucide.createIcons();
+                if(autoOpen && chats.length>0) window.loadMsg(chats[0].id); else if(autoOpen) createNewChat();
+            });
+        }
+
+        // --- Auth & App Init ---
+        onAuthStateChanged(auth, async (u) => { 
+            if (u) { 
+                state.user=u; 
+                const d=await getDoc(doc(db,'artifacts',appId,'users',u.uid,'profile','info')); 
+                if(d.exists()){ state.profile=d.data(); showApp(); if(!state.isTempChat) loadChatHistory(true); } 
+                else if(state.authMode==='login'){ 
+                    const p={name:u.displayName||'User',email:u.email,dob:'2000-01-01',createdAt:serverTimestamp(),filesUploaded:0,imagesGenerated:0,resetTime:null}; 
+                    await setDoc(doc(db,'artifacts',appId,'users',u.uid,'profile','info'),p); state.profile=p; showApp(); loadChatHistory(true); 
+                } 
+            } else { state.user=null; state.profile=null; showLogin(); } 
         });
 
-        function toggleAuthMode() {
-            state.authMode = state.authMode === 'login' ? 'signup' : 'login';
-            updateAuthUI();
-        }
-
-        function updateAuthUI() {
-             const signupFields = document.getElementById('signup-fields');
-             const btnText = document.getElementById('auth-btn-text');
-             const toggleText = document.getElementById('login-toggle-text');
-             const forgotPass = document.getElementById('forgot-pass-container');
-             const backBtn = document.getElementById('back-to-login-btn');
-             const googleBtn = document.getElementById('google-login-container');
-             const passwordContainer = document.getElementById('password-container');
-
-             els.authError.classList.add('hidden');
-             els.authSuccess.classList.add('hidden');
-
-             if (state.authMode === 'signup') {
-                 signupFields.classList.remove('hidden');
-                 passwordContainer.classList.remove('hidden');
-                 btnText.textContent = 'إنشاء حساب';
-                 forgotPass.classList.add('hidden');
-                 toggleText.innerHTML = 'لديك حساب بالفعل؟ <button id="toggle-auth-mode-back" class="text-blue-400 hover:underline">سجل دخولك</button>';
-                 document.getElementById('toggle-auth-mode-back').onclick = toggleAuthMode;
-                 backBtn.classList.remove('hidden');
-                 googleBtn.classList.remove('hidden');
-             } else if (state.authMode === 'forgot') {
-                 signupFields.classList.add('hidden');
-                 passwordContainer.classList.add('hidden');
-                 btnText.textContent = 'إرسال رابط إعادة التعيين';
-                 forgotPass.classList.add('hidden');
-                 backBtn.classList.remove('hidden');
-                 toggleText.innerHTML = '';
-                 googleBtn.classList.add('hidden');
-             } else {
-                 signupFields.classList.add('hidden');
-                 passwordContainer.classList.remove('hidden');
-                 btnText.textContent = 'دخول';
-                 forgotPass.classList.remove('hidden');
-                 backBtn.classList.add('hidden');
-                 toggleText.innerHTML = 'ليس لديك حساب؟ <button id="toggle-auth-mode" class="text-blue-400 hover:underline">أنشئ حساب جديد</button>';
-                 document.getElementById('toggle-auth-mode').onclick = toggleAuthMode;
-                 googleBtn.classList.remove('hidden');
-             }
-        }
-
-        els.authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value;
-            const dob = document.getElementById('auth-dob').value;
+        function showLogin(){ els.loginView.classList.remove('hidden'); } 
+        function showApp(){ els.loginView.classList.add('hidden'); updateUserProfileUI(); }
+        async function checkAndResetLimit() { if(!state.profile)return; if(state.profile.resetTime&&Date.now()>state.profile.resetTime){ const r=doc(db,'artifacts',appId,'users',state.user.uid,'profile','info'); await updateDoc(r,{filesUploaded:0,imagesGenerated:0,resetTime:null}); state.profile.filesUploaded=0; state.profile.imagesGenerated=0; state.profile.resetTime=null; updateUserProfileUI(); } }
+        
+        // --- Safe UI Updater ---
+        function updateUserProfileUI(){
+            if(!state.profile)return;
+            setText('profile-name-display', state.profile.name);
+            setText('user-name-display', state.profile.name);
+            setText('profile-email-display', state.profile.email);
+            setText('profile-files-stat', state.profile.filesUploaded);
+            setText('profile-images-stat', state.profile.imagesGenerated);
+            setText('files-count', state.profile.filesUploaded);
+            setText('images-count', state.profile.imagesGenerated);
             
-            const loader = document.getElementById('auth-loader');
-            const btnText = document.getElementById('auth-btn-text');
+            const i=document.getElementById('profile-avatar-img'), t=document.getElementById('profile-avatar-text'), si=document.getElementById('sidebar-avatar-img'), st=document.getElementById('sidebar-avatar-text');
             
-            loader.classList.remove('hidden');
-            btnText.classList.add('hidden');
-            els.authError.classList.add('hidden');
-            els.authSuccess.classList.add('hidden');
-
-            try {
-                if (state.authMode === 'signup') {
-                    if(!name || !dob) throw new Error("جميع الحقول مطلوبة");
-                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-                    const user = userCredential.user;
-                    const profileData = { name, email, dob, createdAt: serverTimestamp(), filesUploaded: 0, imagesGenerated: 0 };
-                    await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info'), profileData);
-                    state.profile = profileData;
-                } else if (state.authMode === 'forgot') {
-                    await sendPasswordResetEmail(auth, email);
-                    els.authSuccess.textContent = "تم إرسال الرابط! تأكد من فحص الـ Spam/Junk.";
-                    els.authSuccess.classList.remove('hidden');
-                } else {
-                    await signInWithEmailAndPassword(auth, email, password);
-                }
-            } catch (err) {
-                let msg = err.message;
-                if(msg.includes('email-already-in-use')) msg = "هذا البريد مسجل مسبقاً";
-                if(msg.includes('wrong-password')) msg = "كلمة المرور غير صحيحة";
-                if(msg.includes('user-not-found') || msg.includes('invalid-credential')) msg = "بيانات الدخول غير صحيحة";
-                els.authError.textContent = msg;
-                els.authError.classList.remove('hidden');
-            } finally {
-                loader.classList.add('hidden');
-                btnText.classList.remove('hidden');
+            if(state.profile.avatar){
+                if(i) { i.src=state.profile.avatar; i.classList.remove('hidden'); }
+                if(t) t.classList.add('hidden');
+                if(si) { si.src=state.profile.avatar; si.classList.remove('hidden'); }
+                if(st) st.classList.add('hidden');
+            } else {
+                if(i) i.classList.add('hidden');
+                if(t) { t.classList.remove('hidden'); t.textContent=state.profile.name.charAt(0); }
+                if(si) si.classList.add('hidden');
+                if(st) { st.classList.remove('hidden'); st.textContent=state.profile.name.charAt(0); }
             }
-        });
-        
-        // Logout logic detached from UI to prevent bubbles
-        document.getElementById('logout-btn').addEventListener('click', async (e) => { 
-            e.stopPropagation();
-            await signOut(auth); 
-        });
-
-        // --- PROFILE MODAL ---
-        document.getElementById('open-profile-btn').onclick = () => {
-            if(!state.profile) return;
-            document.getElementById('profile-name-display').textContent = state.profile.name;
-            document.getElementById('profile-email-display').textContent = state.profile.email;
-            document.getElementById('profile-avatar-large').textContent = state.profile.name.charAt(0);
-            document.getElementById('profile-files-stat').textContent = state.profile.filesUploaded;
-            document.getElementById('profile-images-stat').textContent = state.profile.imagesGenerated;
-            document.getElementById('edit-name').value = state.profile.name;
-            document.getElementById('edit-dob').value = state.profile.dob;
-            els.profileModal.classList.remove('hidden');
-        };
-
-        document.getElementById('close-profile').onclick = () => els.profileModal.classList.add('hidden');
-        
-        document.getElementById('profile-form').onsubmit = async (e) => {
-            e.preventDefault();
-            const newName = document.getElementById('edit-name').value;
-            const newDob = document.getElementById('edit-dob').value;
-            if(newName && newDob) {
-                const ref = doc(db, 'artifacts', appId, 'users', state.user.uid, 'profile', 'info');
-                await updateDoc(ref, { name: newName, dob: newDob });
-                state.profile.name = newName;
-                state.profile.dob = newDob;
-                updateUserProfileUI();
-                alert("تم حفظ التغييرات");
-                els.profileModal.classList.add('hidden');
+            
+            const l=document.getElementById('limit-warning');
+            if(l) {
+                if(state.profile.resetTime&&Date.now()<state.profile.resetTime){
+                    l.classList.remove('hidden');
+                    setText('reset-time-display', new Date(state.profile.resetTime).toLocaleTimeString('ar-EG'));
+                }else{ l.classList.add('hidden'); }
             }
-        };
+        }
 
-        // --- CHAT & API ---
-        async function fetchGeminiWithFailover(payload, isImage = false) {
-            let lastError = null;
-            for (const key of API_KEYS) {
-                const url = isImage 
-                    ? `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${key}`
-                    : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`;
-                try {
-                    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                    if (res.ok) return await res.json();
-                    if ([429, 403, 500, 503].includes(res.status)) continue;
-                    throw new Error(await res.text());
-                } catch (e) { lastError = e; }
+        // --- Handlers ---
+        document.getElementById('google-login-btn').onclick=async()=>{try{await setPersistence(auth,browserLocalPersistence);await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){els.authError.textContent=e.message;els.authError.classList.remove('hidden');}};
+        document.getElementById('forgot-pass-btn').onclick=()=>{state.authMode='forgot';updateAuthUI();};
+        document.getElementById('toggle-auth-mode').onclick=(e)=>{e.preventDefault();state.authMode=state.authMode==='login'?'signup':'login';updateAuthUI();};
+        document.getElementById('back-to-login-btn').onclick=(e)=>{e.preventDefault();state.authMode='login';updateAuthUI();};
+        function updateAuthUI(){const s=document.getElementById('signup-fields'),p=document.getElementById('password-container'),f=document.getElementById('forgot-pass-container'),g=document.getElementById('google-login-container'),b=document.getElementById('auth-btn-text'),t=document.getElementById('login-toggle-text');els.authError.classList.add('hidden');if(state.authMode==='signup'){s.classList.remove('hidden');p.classList.remove('hidden');b.textContent='إنشاء حساب';f.classList.add('hidden');g.classList.remove('hidden');t.innerHTML='لديك حساب؟ <button id="t-back" class="text-blue-400 font-bold">دخول</button>';document.getElementById('t-back').onclick=()=>{state.authMode='login';updateAuthUI();};document.getElementById('back-to-login-btn').classList.remove('hidden');}else if(state.authMode==='forgot'){s.classList.add('hidden');p.classList.add('hidden');b.textContent='إرسال الرابط';f.classList.add('hidden');g.classList.add('hidden');document.getElementById('back-to-login-btn').classList.remove('hidden');t.innerHTML='';}else{s.classList.add('hidden');p.classList.remove('hidden');b.textContent='دخول';f.classList.remove('hidden');g.classList.remove('hidden');document.getElementById('back-to-login-btn').classList.add('hidden');t.innerHTML='جديد؟ <button id="t-new" class="text-blue-400 font-bold">أنشئ حساب</button>';document.getElementById('t-new').onclick=()=>{state.authMode='signup';updateAuthUI();};}}
+        els.authForm.onsubmit=async(e)=>{e.preventDefault();const em=document.getElementById('auth-email').value,ps=document.getElementById('auth-password').value,nm=document.getElementById('auth-name').value,dbv=document.getElementById('auth-dob').value;document.getElementById('auth-loader').classList.remove('hidden');document.getElementById('auth-btn-text').classList.add('hidden');try{if(state.authMode==='signup'){const c=await createUserWithEmailAndPassword(auth,em,ps);await setDoc(doc(db,'artifacts',appId,'users',c.user.uid,'profile','info'),{name:nm,email:em,dob:dbv,createdAt:serverTimestamp(),filesUploaded:0,imagesGenerated:0,resetTime:null});}else if(state.authMode==='forgot'){await sendPasswordResetEmail(auth,em);els.authSuccess.textContent="تم الإرسال!";els.authSuccess.classList.remove('hidden');}else{await signInWithEmailAndPassword(auth,em,ps);}}catch(err){els.authError.textContent=err.message;els.authError.classList.remove('hidden');}finally{document.getElementById('auth-loader').classList.add('hidden');document.getElementById('auth-btn-text').classList.remove('hidden');}};
+        document.getElementById('logout-btn').onclick=async(e)=>{e.stopPropagation();await signOut(auth);};
+        document.getElementById('open-profile-btn').onclick=()=>{checkAndResetLimit();updateUserProfileUI();document.getElementById('edit-name').value=state.profile.name;document.getElementById('edit-dob').value=state.profile.dob;els.profileModal.classList.remove('hidden');};
+        document.getElementById('close-profile').onclick=()=>els.profileModal.classList.add('hidden');
+        document.getElementById('profile-form').onsubmit=async(e)=>{e.preventDefault();const nm=document.getElementById('edit-name').value,dbv=document.getElementById('edit-dob').value;await updateDoc(doc(db,'artifacts',appId,'users',state.user.uid,'profile','info'),{name:nm,dob:dbv});state.profile.name=nm;state.profile.dob=dbv;updateUserProfileUI();els.profileModal.classList.add('hidden');};
+        document.getElementById('avatar-upload-trigger').onclick=()=>document.getElementById('avatar-input').click();
+        document.getElementById('avatar-input').onchange=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=(v)=>{const i=new Image();i.src=v.target.result;i.onload=async()=>{const c=document.createElement('canvas');const x=c.getContext('2d');c.width=300;c.height=i.height*(300/i.width);x.drawImage(i,0,0,c.width,c.height);const b=c.toDataURL('image/jpeg',0.7);await updateDoc(doc(db,'artifacts',appId,'users',state.user.uid,'profile','info'),{avatar:b});state.profile.avatar=b;updateUserProfileUI();}};r.readAsDataURL(f);};
+        document.getElementById('open-sidebar').onclick=()=>{els.sidebar.classList.remove('translate-x-full');els.sidebarBackdrop.classList.remove('hidden');setTimeout(()=>els.sidebarBackdrop.classList.remove('opacity-0'),10);};
+        document.getElementById('close-sidebar').onclick=()=>{els.sidebar.classList.add('translate-x-full');els.sidebarBackdrop.classList.add('opacity-0');setTimeout(()=>els.sidebarBackdrop.classList.add('hidden'),300);};els.sidebarBackdrop.onclick=document.getElementById('close-sidebar').onclick;
+        els.desktopSidebarToggle.onclick = () => {state.isSidebarVisible = !state.isSidebarVisible; const icon = document.getElementById('sidebar-toggle-icon'); if (state.isSidebarVisible) { els.sidebar.classList.remove('sidebar-closed'); icon.setAttribute('data-lucide', 'panel-right-close'); } else { els.sidebar.classList.add('sidebar-closed'); icon.setAttribute('data-lucide', 'panel-right-open'); } lucide.createIcons();};
+
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false; recognition.lang = 'ar-EG';
+            recognition.onstart = () => { state.isListening = true; els.micBtn.classList.add('mic-listening'); };
+            recognition.onend = () => { state.isListening = false; els.micBtn.classList.remove('mic-listening'); };
+            recognition.onresult = (e) => { els.chatInput.value += (els.chatInput.value ? ' ' : '') + e.results[0][0].transcript; els.chatInput.focus(); };
+            els.micBtn.onclick = () => state.isListening ? recognition.stop() : recognition.start();
+        } else { els.micBtn.style.display = 'none'; }
+
+        async function fetchGemini(payload) {
+            const safetySettings = [{ category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" }, { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" }, { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }, { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }];
+            let lastErr;
+            for(const k of API_KEYS){
+                try{
+                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${k}`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, safetySettings })
+                    });
+                    if (r.ok) return await r.json();
+                    const t = await r.text();
+                    if(r.status === 429 || r.status === 503) continue; 
+                    lastErr = t;
+                } catch (e) { lastErr = e.message; }
             }
-            throw new Error("Service Busy: " + lastError);
+            throw new Error("فشل الاتصال: " + (lastErr || "يرجى المحاولة لاحقاً")); 
+        }
+
+        let thinkingInterval;
+        function showTyping() {
+            const list = els.messagesList;
+            const div = document.createElement('div'); div.id = 'typing-indicator'; div.className = "flex gap-2 md:gap-4 animate-in fade-in slide-in-from-bottom-2";
+            div.innerHTML = `<div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-slate-800 text-blue-400"><i data-lucide="sparkles" class="w-4 h-4"></i></div><div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl rounded-tl-none flex items-center gap-3 shadow-lg"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+            list.appendChild(div); lucide.createIcons(); list.scrollTop = list.scrollHeight;
+            let start = Date.now(); thinkingInterval = setInterval(() => { const t = document.getElementById('thinking-timer'); if(t) t.textContent = `${((Date.now() - start) / 1000).toFixed(1)}s`; }, 100);
+        }
+        function hideTyping() { const el = document.getElementById('typing-indicator'); if(el) el.remove(); clearInterval(thinkingInterval); }
+
+        function renderMessage(msg, id) {
+            const isUser = msg.role === 'user';
+            const div = document.createElement('div'); div.className = `flex gap-2 md:gap-4 ${isUser ? 'flex-row-reverse' : ''} animate-in fade-in slide-in-from-bottom-2 mb-4 message-group group`;
+            let contentHtml = msg.role === 'ai' ? marked.parse(msg.content) : `<p>${msg.content}</p>`;
+            let imgHtml = msg.imageUrl ? `<img src="${msg.imageUrl}" class="rounded-lg mt-2 max-w-xs border border-slate-700">` : '';
+            
+            // Actions Bar
+            let controls = '';
+            if (!state.isTempChat && msg.role === 'ai') {
+                controls = `<div class="flex gap-2 mt-1 opacity-70 transition-opacity duration-200 message-actions flex-wrap">
+                    <button onclick="window.speakText(this.closest('.message-group').querySelector('.message-content').innerText)" class="action-btn text-slate-500 hover:text-green-400" title="استماع"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                    <div class="h-3 w-px bg-slate-700 mx-1 self-center"></div>
+                    <button onclick="window.copyText('${id}')" class="action-btn text-slate-500 hover:text-blue-400" title="نسخ"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="window.likeMsg('${id}')" class="action-btn ${msg.liked?'text-red-500':'text-slate-500 hover:text-red-400'}" title="إعجاب"><i data-lucide="heart" class="w-3.5 h-3.5 ${msg.liked?'fill-current':''}"></i></button>
+                    <button onclick="window.regenMsg('${id}')" class="action-btn text-slate-500 hover:text-green-400" title="إعادة التفكير"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                    <div class="h-3 w-px bg-slate-700 mx-1 self-center"></div>
+                    <button onclick="window.exportPDF('${id}')" class="action-btn text-slate-500 hover:text-red-400" title="PDF"><i data-lucide="file-down" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="window.exportDoc('${id}')" class="action-btn text-slate-500 hover:text-blue-600" title="Word"><i data-lucide="file-text" class="w-3.5 h-3.5"></i></button>
+                </div>`;
+            } else if (msg.role === 'user' && !state.isTempChat) {
+                controls = `<div class="flex justify-end gap-2 mt-1 opacity-70 transition-opacity duration-200 message-actions">
+                    <button onclick="window.openEdit('${id}', '${msg.content.replace(/'/g, "\\'")}')" class="action-btn text-slate-500 hover:text-yellow-400" title="تعديل"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                </div>`;
+            }
+            
+            div.innerHTML = `<div class="w-8 h-8 rounded-full flex items-center justify-center bg-${isUser?'blue-600':'slate-800'} text-${isUser?'white':'blue-400'} shrink-0"><i data-lucide="${isUser?'user':'sparkles'}" class="w-4 h-4"></i></div><div class="flex-1 max-w-[85%] space-y-1"><div class="p-3 md:p-4 rounded-2xl message-content text-sm md:text-base shadow-sm ${isUser?'user-bubble text-white rounded-tr-none':'ai-bubble text-slate-200 rounded-tl-none'}" id="msg-${id}">${contentHtml} ${imgHtml}</div>${controls}</div>`;
+            els.messagesList.appendChild(div); lucide.createIcons();
         }
 
         async function sendMessage() {
+            await checkAndResetLimit(); 
             const text = els.chatInput.value.trim();
             if (!text && !state.attachment) return;
+            if (!state.isTempChat && state.profile.filesUploaded >= 5 && state.activeTab === 'chat' && state.attachment) { handleLimitHit(); return; }
+            if (!state.isTempChat && state.profile.imagesGenerated >= 5 && state.activeTab === 'image') { handleLimitHit(); return; }
+
+            state.lastPrompt = text; 
+            const msgText = text; const attach = state.attachment; els.chatInput.value = ''; 
+            renderMessage({ role: 'user', content: msgText, imageUrl: attach?.preview }, 'temp-user');
             
-            const msgText = text;
-            const currentAttach = state.attachment;
-            els.chatInput.value = '';
-            clearAttachment();
-            toggleLoading(true);
+            if (!state.isTempChat) { await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), { role: 'user', content: msgText, imageUrl: attach?.preview||null, createdAt: serverTimestamp(), personaId: state.persona.id }); }
+            if (attach && !state.isTempChat) { const ref = doc(db, 'artifacts', appId, 'users', state.user.uid, 'profile', 'info'); await updateDoc(ref, { filesUploaded: increment(1) }); state.profile.filesUploaded++; updateUserProfileUI(); }
 
-            renderSingleMessage({ role: 'user', content: msgText, imageUrl: currentAttach?.preview }, true);
-
-            if (!state.isTempChat) {
-                await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), {
-                    role: 'user', content: msgText, imageUrl: currentAttach?.preview || null, createdAt: serverTimestamp(), personaId: state.persona.id
-                });
-            }
-            
-            if (currentAttach && !state.isTempChat) updateLimit('filesUploaded');
-
+            showTyping();
             try {
                 if (state.activeTab === 'chat') {
-                    const parts = [{ text: msgText || (currentAttach ? "Analyze this" : ".") }];
-                    if (currentAttach) parts.unshift({ inlineData: { mimeType: currentAttach.type, data: currentAttach.base64 } });
-
-                    const promptText = typeof state.persona.prompt === 'function' 
-                        ? state.persona.prompt(state.profile.name, state.profile.dob) 
-                        : state.persona.prompt;
-
-                    const data = await fetchGeminiWithFailover({ contents: [{ parts }], systemInstruction: { parts: [{ text: promptText }] } });
-                    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error";
-                    
-                    renderSingleMessage({ role: 'ai', content: reply }, true);
-
-                    if (!state.isTempChat) {
-                        await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), {
-                            role: 'ai', content: reply, createdAt: serverTimestamp(), personaId: state.persona.id
-                        });
-                        if (document.querySelectorAll('#messages-list > div').length <= 2) {
-                             const title = msgText.substring(0, 30) + '...';
-                             updateDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'chats', state.currentChatId), { title });
-                        }
-                    }
+                    const parts = [{ text: msgText || (attach ? "Analyze" : ".") }];
+                    if (attach) parts.unshift({ inlineData: { mimeType: attach.type, data: attach.base64 } });
+                    const prompt = typeof state.persona.prompt === 'function' ? state.persona.prompt(state.profile.name) : state.persona.prompt;
+                    const data = await fetchGemini({ contents: [{ parts }], systemInstruction: { parts: [{ text: prompt }] } });
+                    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response";
+                    hideTyping();
+                    if (!state.isTempChat) { await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), { role: 'ai', content: reply, createdAt: serverTimestamp(), liked: false }); renderMessage({ role: 'ai', content: reply, liked: false }, 'new-ai'); } else { renderMessage({ role: 'ai', content: reply }, 'temp-ai'); }
                 } else {
-                    if (state.profile.imagesGenerated >= 5 && !state.isTempChat) throw new Error("تجاوزت حد الصور المسموح.");
-                    await new Promise(r => setTimeout(r, 1000)); 
-                    const encodedPrompt = encodeURIComponent(msgText);
-                    const imgUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&seed=${Math.random()}&nologo=true`;
-                    
-                    if (!state.isTempChat) updateLimit('imagesGenerated');
-                    
-                    renderSingleMessage({ role: 'ai', content: 'تم توليد الصورة:', imageUrl: imgUrl }, true);
-                    
-                    if (!state.isTempChat) {
-                        await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), {
-                            role: 'ai', content: 'تم توليد الصورة:', imageUrl: imgUrl, createdAt: serverTimestamp(), personaId: state.persona.id
-                        });
-                    }
+                    await new Promise(r => setTimeout(r, 1500));
+                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(msgText)}?width=1024&height=1024&seed=${Math.random()}&nologo=true`;
+                    hideTyping();
+                    if (!state.isTempChat) { await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${state.currentChatId}`), { role: 'ai', content: 'صورة', imageUrl: url, createdAt: serverTimestamp(), liked: false }); renderMessage({ role: 'ai', content: 'صورة', imageUrl: url, liked: false }, 'new-ai'); } else { renderMessage({ role: 'ai', content: 'صورة', imageUrl: url }, 'temp-ai'); }
                 }
-            } catch (err) {
-                renderSingleMessage({ role: 'ai', content: `Error: ${err.message}`, isError: true }, true);
-            } finally {
-                toggleLoading(false);
-            }
+            } catch (e) { hideTyping(); renderMessage({ role: 'ai', content: `خطأ: ${e.message}` }, 'err'); }
         }
 
-        async function updateLimit(field) {
-             const ref = doc(db, 'artifacts', appId, 'users', state.user.uid, 'profile', 'info');
-             await updateDoc(ref, { [field]: increment(1) });
-             state.profile[field]++;
-             updateUserProfileUI();
-        }
-
-        function updateUserProfileUI() {
-            if(!state.profile) return;
-            document.getElementById('user-name-display').textContent = state.profile.name;
-            document.getElementById('user-avatar').textContent = state.profile.name.charAt(0);
-            document.getElementById('files-count').textContent = state.profile.filesUploaded;
-            document.getElementById('images-count').textContent = state.profile.imagesGenerated;
-        }
-
-        // Global Delete Function attached to window
-        window.deleteChat = async (chatId, event) => {
-             event.stopPropagation(); 
-             if(confirm('هل أنت متأكد من حذف هذه المحادثة؟')) {
-                  await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'chats', chatId));
-                  if(state.currentChatId === chatId) loadChatHistory(true);
-                  else loadChatHistory(false);
-             }
-        };
-
-        function loadChatHistory(autoOpenLatest = false) {
-            const q = query(collection(db, 'artifacts', appId, 'users', state.user.uid, 'chats'));
-            onSnapshot(q, (snap) => {
-                const chats = snap.docs.map(d => ({id: d.id, ...d.data()}))
-                              .sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
-                
-                const list = els.chatHistoryList;
-                list.innerHTML = '';
-                chats.forEach(chat => {
-                    const div = document.createElement('div');
-                    div.className = "group relative w-full";
-                    
-                    const btn = document.createElement('button');
-                    btn.className = `w-full text-right p-3 pr-10 rounded-lg text-sm truncate transition-colors flex items-center gap-2 ${state.currentChatId === chat.id ? 'bg-slate-800 text-blue-300' : 'text-slate-400 hover:bg-slate-800/50'}`;
-                    btn.innerHTML = `<span>${chat.title || 'محادثة'}</span>`;
-                    btn.onclick = () => loadMessages(chat.id);
-
-                    const iconContainer = document.createElement('div');
-                    iconContainer.className = "absolute left-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity";
-                    
-                    const delBtn = document.createElement('button');
-                    delBtn.className = "text-red-400 hover:text-red-300 p-1";
-                    delBtn.innerHTML = `<i data-lucide="trash-2" class="w-4 h-4"></i>`;
-                    delBtn.onclick = (e) => window.deleteChat(chat.id, e);
-                    
-                    iconContainer.appendChild(delBtn);
-                    div.appendChild(btn);
-                    div.appendChild(iconContainer);
-                    list.appendChild(div);
-                });
-                lucide.createIcons();
-
-                if(autoOpenLatest) {
-                    if(chats.length > 0) loadMessages(chats[0].id);
-                    else createNewChat();
-                }
-            });
-        }
-
-        async function createNewChat() {
-            if (state.isTempChat) return;
-            const ref = await addDoc(collection(db, 'artifacts', appId, 'users', state.user.uid, 'chats'), {
-                title: 'محادثة جديدة', createdAt: serverTimestamp()
-            });
-            loadMessages(ref.id);
-        }
-
-        document.getElementById('temp-chat-btn').onclick = () => {
-             state.isTempChat = !state.isTempChat;
-             const btn = document.getElementById('temp-chat-btn');
-             const badge = els.tempBadge;
-             const header = document.getElementById('main-header');
-             
-             if (state.isTempChat) {
-                 btn.classList.replace('bg-slate-800', 'bg-purple-900/50');
-                 btn.classList.add('border-purple-500');
-                 badge.classList.remove('hidden');
-                 header.classList.add('border-purple-900/50', 'temp-mode-active');
-                 els.messagesList.innerHTML = '';
-                 els.messagesList.classList.remove('hidden');
-                 els.welcomeScreen.classList.add('hidden');
-                 els.chatHistoryList.classList.add('opacity-50', 'pointer-events-none');
-             } else {
-                 btn.classList.replace('bg-purple-900/50', 'bg-slate-800');
-                 btn.classList.remove('border-purple-500');
-                 badge.classList.add('hidden');
-                 header.classList.remove('border-purple-900/50', 'temp-mode-active');
-                 els.chatHistoryList.classList.remove('opacity-50', 'pointer-events-none');
-                 loadChatHistory(true);
-             }
-        };
-
-        let messagesUnsubscribe = null;
-        function loadMessages(chatId) {
-            if (messagesUnsubscribe) messagesUnsubscribe();
-            state.currentChatId = chatId;
-            state.activeTab = 'chat';
-            state.isTempChat = false; 
-            
-            document.getElementById('temp-chat-btn').classList.replace('bg-purple-900/50', 'bg-slate-800');
-            document.getElementById('temp-chat-btn').classList.remove('border-purple-500');
-            els.tempBadge.classList.add('hidden');
-            document.getElementById('main-header').classList.remove('temp-mode-active');
-            els.chatHistoryList.classList.remove('opacity-50', 'pointer-events-none');
-
-            const q = query(collection(db, 'artifacts', appId, 'users', state.user.uid, `messages_${chatId}`));
-            messagesUnsubscribe = onSnapshot(q, (snap) => {
-                const msgs = snap.docs.map(d => d.data()).sort((a,b) => (a.createdAt?.seconds||0) - (b.createdAt?.seconds||0));
-                renderMessages(msgs);
-            });
-            if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('translate-x-full');
-        }
-
-        function renderMessages(msgs) {
-            const list = els.messagesList;
-            const welcome = els.welcomeScreen;
-            list.innerHTML = '';
-            if (msgs.length === 0) {
-                list.classList.add('hidden');
-                welcome.classList.remove('hidden');
-            } else {
-                list.classList.remove('hidden');
-                welcome.classList.add('hidden');
-                msgs.forEach(msg => renderSingleMessage(msg, false));
-                lucide.createIcons();
-                document.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
-                els.chatInput.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        function renderSingleMessage(msg, append = true) {
-            const list = els.messagesList;
-            els.welcomeScreen.classList.add('hidden');
-            list.classList.remove('hidden');
-            
-            const isUser = msg.role === 'user';
-            const div = document.createElement('div');
-            div.className = `flex gap-4 ${isUser ? 'flex-row-reverse' : ''} animate-in fade-in slide-in-from-bottom-2`;
-            
-            let contentHtml = msg.role === 'ai' ? marked.parse(msg.content) : `<p class="whitespace-pre-wrap text-sm">${msg.content}</p>`;
-            let imgHtml = msg.imageUrl ? `<div class="mt-2 rounded-lg overflow-hidden border border-slate-700 max-w-xs relative group"><img src="${msg.imageUrl}" class="w-full h-auto bg-slate-950">${!isUser ? `<a href="${msg.imageUrl}" target="_blank" class="absolute top-2 right-2 p-1 bg-black/50 rounded text-white opacity-0 group-hover:opacity-100"><i data-lucide="download" class="w-4 h-4"></i></a>` : ''}</div>` : '';
-
-            div.innerHTML = `
-                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isUser ? 'bg-slate-700' : (msg.isError ? 'bg-red-900/50' : 'bg-blue-600/20')}">
-                    <i data-lucide="${isUser ? 'user' : (msg.isError ? 'alert-circle' : 'sparkles')}" class="w-4 h-4 ${!isUser ? 'text-blue-400' : ''}"></i>
-                </div>
-                <div class="flex-1 max-w-[85%] space-y-1">
-                    <div class="p-4 rounded-2xl ${isUser ? 'bg-slate-800 text-white rounded-tr-none' : 'bg-slate-900/80 border border-slate-800 text-slate-200 rounded-tl-none message-content'}">
-                        ${contentHtml} ${imgHtml}
-                    </div>
-                    <div class="text-[10px] text-slate-600 ${isUser ? 'text-left' : 'text-right'}">${isUser ? 'You' : 'Neo AI'}</div>
-                </div>
-            `;
-            list.appendChild(div);
-            if(append) {
-                 lucide.createIcons();
-                 document.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
-                 els.chatInput.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        document.getElementById('new-chat-btn').onclick = () => createNewChat();
-        document.getElementById('send-btn').onclick = sendMessage;
-        els.chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
-        document.getElementById('upload-btn').onclick = () => document.getElementById('file-input').click();
-        document.getElementById('file-input').onchange = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            if (state.profile.filesUploaded >= 5 && !state.isTempChat) { alert("تجاوزت الحد المسموح"); return; }
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                state.attachment = { type: file.type, name: file.name, preview: file.type.startsWith('image/') ? ev.target.result : null, base64: ev.target.result.split(',')[1] };
-                showFilePreview();
-            };
-            reader.readAsDataURL(file);
-        };
-        document.getElementById('clear-file').onclick = clearAttachment;
-        function showFilePreview() {
-            els.filePreview.classList.remove('hidden');
-            if (state.attachment.preview) {
-                document.getElementById('preview-img').src = state.attachment.preview;
-                document.getElementById('preview-img').classList.remove('hidden');
-                document.getElementById('preview-icon').classList.add('hidden');
-            } else {
-                document.getElementById('preview-img').classList.add('hidden');
-                document.getElementById('preview-icon').classList.remove('hidden');
-            }
-            document.getElementById('preview-name').textContent = state.attachment.name;
-        }
-        function clearAttachment() {
-            state.attachment = null;
-            els.filePreview.classList.add('hidden');
-            document.getElementById('file-input').value = '';
-        }
-        function toggleLoading(isLoading) {
-            const iconWrapper = document.getElementById('send-icon-wrapper');
-            const loader = document.getElementById('send-loader');
-            if (isLoading) { iconWrapper.classList.add('hidden'); loader.classList.remove('hidden'); } else { iconWrapper.classList.remove('hidden'); loader.classList.add('hidden'); }
-        }
-        document.getElementById('tab-chat').onclick = () => { state.activeTab = 'chat'; updateTabs(); };
-        document.getElementById('tab-image').onclick = () => { state.activeTab = 'image'; updateTabs(); };
-        function updateTabs() {
-            const chatBtn = document.getElementById('tab-chat');
-            const imgBtn = document.getElementById('tab-image');
-            const input = els.chatInput;
-            if (state.activeTab === 'chat') {
-                chatBtn.className = "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 bg-slate-800 text-blue-400 shadow-sm";
-                imgBtn.className = "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
-                input.placeholder = "اكتب رسالتك...";
-            } else {
-                imgBtn.className = "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 bg-slate-800 text-purple-400 shadow-sm";
-                chatBtn.className = "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
-                input.placeholder = "صف الصورة التي تريد تخيلها...";
-            }
-        }
-        const sidebar = document.getElementById('sidebar');
-        document.getElementById('open-sidebar').onclick = () => sidebar.classList.remove('translate-x-full');
-        document.getElementById('close-sidebar').onclick = () => sidebar.classList.add('translate-x-full');
+        async function handleLimitHit() { alert('عفواً، انتهى رصيدك. سيتم التجديد قريباً.'); }
         
-        const personaList = document.getElementById('persona-list');
-        PERSONAS.forEach(p => {
-            const btn = document.createElement('button');
-            btn.className = "w-full text-right px-4 py-3 text-sm flex items-center gap-3 hover:bg-slate-800 transition-colors";
-            btn.innerHTML = `<div class="p-2 rounded-lg bg-slate-950 ${p.color}"><i data-lucide="${p.icon}" class="w-4 h-4"></i></div> <span>${p.name}</span>`;
-            btn.onclick = () => {
-                state.persona = p;
-                document.getElementById('current-persona-name').textContent = p.name;
-                const iconWrapper = document.getElementById('current-persona-icon-wrapper');
-                iconWrapper.innerHTML = `<i data-lucide="${p.icon}" class="w-4 h-4 ${p.color}"></i>`;
+        document.getElementById('new-chat-btn').onclick=async()=>{if(state.isTempChat)return;const r=await addDoc(collection(db,'artifacts',appId,'users',state.user.uid,'chats'),{title:'محادثة جديدة',createdAt:serverTimestamp()});window.loadMsg(r.id);};
+        document.getElementById('send-btn').onclick=sendMessage; els.chatInput.onkeydown=(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}};
+        document.getElementById('upload-btn').onclick=()=>document.getElementById('file-input').click();
+        document.getElementById('file-input').onchange=(e)=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=(v)=>{state.attachment={type:f.type,name:f.name,preview:f.type.startsWith('image')?v.target.result:null,base64:v.target.result.split(',')[1]};document.getElementById('file-preview').classList.remove('hidden');if(state.attachment.preview)document.getElementById('preview-img').src=state.attachment.preview;};r.readAsDataURL(f);};
+        document.getElementById('clear-file').onclick=()=>{state.attachment=null;document.getElementById('file-preview').classList.add('hidden');};
+        document.getElementById('mode-toggle-btn').onclick = () => { state.activeTab = state.activeTab === 'chat' ? 'image' : 'chat'; const t=document.getElementById('mode-text'),i=document.getElementById('mode-icon-wrapper'),b=document.getElementById('mode-toggle-btn'); if(state.activeTab==='chat'){ t.textContent='شات'; i.innerHTML='<i data-lucide="message-square" class="w-4 h-4"></i>'; b.classList.replace('text-purple-400','text-blue-400'); } else { t.textContent='صور'; i.innerHTML='<i data-lucide="image" class="w-4 h-4"></i>'; b.classList.replace('text-blue-400','text-purple-400'); } lucide.createIcons(); };
+        
+        const pl=document.getElementById('persona-list');
+        PERSONAS.forEach(p=>{
+            const b=document.createElement('button');
+            b.className="w-full text-right px-4 py-3 text-sm flex items-center gap-3 hover:bg-slate-800 font-bold";
+            b.innerHTML=`<div class="p-2 rounded-lg bg-slate-950 ${p.color}"><i data-lucide="${p.icon}" class="w-4 h-4"></i></div><span>${p.name}</span>`;
+            b.onclick=()=>{
+                state.persona=p;
+                // Update Welcome Message
+                document.getElementById('welcome-msg').textContent = p.welcome || "أنا جاهز لمساعدتك. جرّب أحد الاقتراحات:";
+                document.getElementById('current-persona-name').textContent=p.name;
+                document.getElementById('current-persona-icon-wrapper').innerHTML=`<i data-lucide="${p.icon}" class="w-4 h-4 ${p.color}"></i>`;
                 lucide.createIcons();
             };
-            personaList.appendChild(btn);
+            pl.appendChild(b);
         });
+        
+        document.getElementById('temp-chat-btn').onclick = () => {state.isTempChat=!state.isTempChat;const b=document.getElementById('temp-chat-btn');if(state.isTempChat){b.classList.replace('bg-slate-800','bg-purple-900');els.messagesList.innerHTML='';els.messagesList.classList.remove('hidden');els.welcomeScreen.classList.add('hidden');els.tempBadge.classList.remove('hidden');}else{b.classList.replace('bg-purple-900','bg-slate-800');els.tempBadge.classList.add('hidden');loadChatHistory(true);}document.getElementById('close-sidebar').click();};
     </script>
 </body>
 </html>
